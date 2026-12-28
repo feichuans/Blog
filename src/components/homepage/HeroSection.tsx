@@ -42,7 +42,7 @@ export function HeroSection({ play, schemeName, onNextScheme }: HeroSectionProps
   }, [play, reduced])
 
   return (
-    <section className="homepage-card relative z-1">
+    <section className="homepage-card relative z-1 grid">
       <div ref={contentRef} className="relative z-10 h-full flex items-center justify-center px-4 text-near-black">
         <HeroContent play={contentPlay} />
       </div>
