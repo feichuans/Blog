@@ -43,7 +43,7 @@ export function HeroSection({ play, schemeName, onNextScheme }: HeroSectionProps
 
   return (
     <section className="homepage-card relative z-1">
-      <div ref={contentRef} className="relative z-10 h-full flex items-center justify-center text-near-black">
+      <div ref={contentRef} className="relative z-10 h-full flex items-center justify-center px-4 text-near-black">
         <HeroContent play={contentPlay} />
       </div>
       <button
@@ -51,9 +51,9 @@ export function HeroSection({ play, schemeName, onNextScheme }: HeroSectionProps
           playSound('toggle-on')
           onNextScheme()
         }}
-        className="absolute bottom-4 left-4 z-20 px-3 py-1.5 rounded-lg text-xs font-mono bg-white/60 backdrop-blur-sm border border-black/10 hover:bg-white/80 transition-colors"
+        className="absolute bottom-4 left-4 z-20 inline-flex min-h-11 items-center gap-2 px-3 py-2 rounded-lg text-sm text-near-black bg-white/85 backdrop-blur-sm border border-black/10 hover:bg-white transition-colors"
       >
-        {schemeName}
+        <span>切换配色</span><span lang="en" className="font-mono">{schemeName}</span>
       </button>
     </section>
   )

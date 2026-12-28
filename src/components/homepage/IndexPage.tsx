@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { HeroSection } from './HeroSection'
-import { FpsMeter } from './FpsMeter'
 import { SectionTwo } from './SectionTwo'
 import { FixedVisualStage } from './FixedVisualStage'
 import { COLOR_SCHEMES } from '../effects/DappledLight'
@@ -56,7 +55,6 @@ export function IndexPage() {
         />
         <SectionTwo />
       </main>
-      <FpsMeter />
     </>
   )
 }

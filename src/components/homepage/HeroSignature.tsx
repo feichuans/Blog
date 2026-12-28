@@ -11,8 +11,8 @@ export function HeroSignature({ play = false }: HeroSignatureProps) {
   const letters = "I'm".split('')
 
   return (
-    <div className="flex items-center gap-3" style={{ fontFamily: "'Geist Mono', monospace" }}>
-      <span className="text-5xl text-near-black whitespace-nowrap flex">
+    <div className="flex w-full items-center gap-[3cqw]" style={{ fontFamily: "'Geist Mono', monospace" }}>
+      <span className="text-[12.5cqw] text-near-black whitespace-nowrap flex">
         {letters.map((char, i) => (
           <motion.span
             key={i}
@@ -25,7 +25,7 @@ export function HeroSignature({ play = false }: HeroSignatureProps) {
         ))}
       </span>
 
-      <SignatureDraw play={play} className="h-28 w-auto" duration={6000} />
+      <SignatureDraw play={play} className="min-w-0 flex-1 aspect-[850/333.5]" duration={6000} />
     </div>
   )
 }

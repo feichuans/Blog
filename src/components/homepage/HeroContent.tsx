@@ -10,13 +10,13 @@ export function HeroContent({ play = true }: HeroContentProps) {
   const [helloComplete, setHelloComplete] = useState(false)
 
   if (!play) {
-    return <div className="flex flex-col items-center gap-6" />
+    return <div className="flex w-full max-w-96 flex-col items-center gap-6 @container" />
   }
 
   return (
-    <div className="flex flex-col items-center gap-6">
+    <div className="flex w-full max-w-96 flex-col items-center gap-6 @container">
       <AppleHelloEffectEnglish
-        className="h-28 w-auto"
+        className="w-[93%] h-auto"
         onAnimationComplete={() => setHelloComplete(true)}
       />
       <HeroSignature play={helloComplete} />
