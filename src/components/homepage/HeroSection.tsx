@@ -1,16 +1,17 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { useReducedMotion } from 'motion/react'
 import gsap from 'gsap'
 import { HeroContent } from './HeroContent'
 import { useUiSound } from '@/hooks/use-ui-sound'
 
 type HeroSectionProps = {
+  greetingRef?: RefObject<HTMLDivElement | null>
   play: boolean
   schemeName: string
   onNextScheme: () => void
 }
 
-export function HeroSection({ play, schemeName, onNextScheme }: HeroSectionProps) {
+export function HeroSection({ greetingRef, play, schemeName, onNextScheme }: HeroSectionProps) {
   const [contentPlay, setContentPlay] = useState(false)
   const reduced = useReducedMotion()
   const contentRef = useRef<HTMLDivElement>(null)
@@ -44,7 +45,7 @@ export function HeroSection({ play, schemeName, onNextScheme }: HeroSectionProps
   return (
     <section className="homepage-card relative z-1 grid">
       <div ref={contentRef} className="relative z-10 h-full flex items-center justify-center px-4 text-near-black">
-        <HeroContent play={contentPlay} />
+        <HeroContent greetingRef={greetingRef} play={contentPlay} />
       </div>
       <button
         onClick={() => {

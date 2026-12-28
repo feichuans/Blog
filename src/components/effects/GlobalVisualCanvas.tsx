@@ -1,6 +1,6 @@
 import { createPortal, Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useFBO } from '@react-three/drei'
-import { useEffect, useMemo, useRef, type MutableRefObject } from 'react'
+import { useEffect, useMemo, useRef, type MutableRefObject, type RefObject } from 'react'
 import * as THREE from 'three'
 import type { ColorScheme } from './DappledLight'
 import { DappledPcssScene } from './DappledPcss'
@@ -95,6 +95,7 @@ void main() {
 `
 
 type GlobalSceneProps = {
+  greetingRef?: RefObject<HTMLDivElement | null>
   play: boolean
   progressRef: MutableRefObject<number>
   scheme: ColorScheme
@@ -104,6 +105,7 @@ type GlobalSceneProps = {
 }
 
 function GlobalScene({
+  greetingRef,
   play,
   progressRef,
   scheme,
@@ -194,7 +196,7 @@ function GlobalScene({
       </mesh>
       <ambientLight intensity={0.75} />
       <directionalLight position={[2, 4, 3]} intensity={0.4} />
-      <PixelMouseScene play={play} transitionProgressRef={progressRef} onReady={onMouseAssetsReady} />
+      <PixelMouseScene greetingRef={greetingRef} play={play} transitionProgressRef={progressRef} onReady={onMouseAssetsReady} />
     </>
   )
 }

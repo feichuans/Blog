@@ -12,6 +12,7 @@ export function IndexPage() {
   const [mouseAssetsReady, setMouseAssetsReady] = useState(false)
   const [schemeIndex, setSchemeIndex] = useState(0)
   const readyDispatchedRef = useRef(false)
+  const greetingRef = useRef<HTMLDivElement>(null)
   const visualRangeRef = useRef<HTMLElement>(null)
   const handleBackgroundReady = useCallback(() => setBackgroundReady(true), [])
   const handleMouseAssetsReady = useCallback(() => setMouseAssetsReady(true), [])
@@ -42,6 +43,7 @@ export function IndexPage() {
     <>
       <main ref={visualRangeRef} className="relative flex min-h-screen flex-col items-center gap-3 py-3">
         <FixedVisualStage
+          greetingRef={greetingRef}
           play={introExiting}
           scheme={currentScheme}
           triggerRef={visualRangeRef}
@@ -49,6 +51,7 @@ export function IndexPage() {
           onMouseAssetsReady={handleMouseAssetsReady}
         />
         <HeroSection
+          greetingRef={greetingRef}
           play={introExiting}
           schemeName={currentName}
           onNextScheme={nextScheme}

@@ -7,6 +7,7 @@ import { GlobalVisualCanvas } from '../effects/GlobalVisualCanvas'
 gsap.registerPlugin(ScrollTrigger)
 
 type FixedVisualStageProps = {
+  greetingRef?: RefObject<HTMLDivElement | null>
   play: boolean
   scheme: ColorScheme
   triggerRef: RefObject<HTMLElement | null>
@@ -15,6 +16,7 @@ type FixedVisualStageProps = {
 }
 
 export function FixedVisualStage({
+  greetingRef,
   play,
   scheme,
   triggerRef,
@@ -75,7 +77,7 @@ export function FixedVisualStage({
 
   return (
     <div ref={stageRef} className="fixed inset-0 z-0 overflow-hidden bg-parchment pointer-events-none" aria-hidden="true">
-      <GlobalVisualCanvas
+      <GlobalVisualCanvas greetingRef={greetingRef}
         play={play}
         progressRef={progressRef}
         scheme={scheme}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MutableRefObject } from 'react'
+import { useEffect, useRef, type MutableRefObject, type RefObject } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useReducedMotion } from 'motion/react'
 import gsap from 'gsap'
@@ -86,10 +86,12 @@ function bendGeo(geo: THREE.PlaneGeometry) {
 }
 
 export function PixelMouseScene({
+  greetingRef,
   play,
   transitionProgressRef,
   onReady,
 }: {
+  greetingRef?: RefObject<HTMLDivElement | null>
   play: boolean
   transitionProgressRef?: MutableRefObject<number>
   onReady?: () => void
@@ -102,6 +104,7 @@ export function PixelMouseScene({
   const entryRef = useRef<THREE.Group>(null)
   const wrapperRef = useRef<THREE.Group>(null)
   const modelRef = useRef<THREE.Group | null>(null)
+  const stickerCenter = useRef(new THREE.Vector3())
   const logosRef = useRef<THREE.Mesh[]>([])
   const mouse = useRef({ x: 0, y: 0 })
   const baseY = useRef(0)
@@ -330,6 +333,21 @@ export function PixelMouseScene({
         m.rotation.y = Math.cos(t * 0.35 + ud.ry) * 0.25
         m.rotation.z = Math.sin(t * 0.25 + ud.rz) * 0.2
       }
+    }
+
+    // Project stickers into CSS pixels to keep their silhouettes clear of the handwriting.
+    const bounds = greetingRef?.current?.getBoundingClientRect()
+    if (!bounds) return
+    const focalLength = size.height * camera.projectionMatrix.elements[5] / 2
+    for (const sticker of logosRef.current) {
+      const center = sticker.getWorldPosition(stickerCenter.current).applyMatrix4(camera.matrixWorldInverse)
+      const radius = focalLength * sticker.scale.x * entry.scale.x / -center.z
+      center.applyMatrix4(camera.projectionMatrix)
+      const x = (1 + center.x) * size.width / 2
+      const y = (1 - center.y) * size.height / 2
+      const clearance = Math.max(bounds.left - x, x - bounds.right, bounds.top - y, y - bounds.bottom)
+      const material = sticker.material as THREE.MeshBasicMaterial
+      material.opacity = THREE.MathUtils.smoothstep(clearance - radius, 0, 32)
     }
   })
 
