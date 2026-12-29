@@ -21,6 +21,8 @@ const { alt = "Portrait of Feichuan" } = Astro.props;
 <script>
   const GRID = 16;
   const TILE_SIZE = 32;
+  const REPEL_RADIUS = 176;
+  const REPEL_STRENGTH = 68;
 
   document.querySelectorAll<HTMLElement>("[data-particle-avatar]").forEach((root) => {
     if (root.dataset.initialized === "true") return;
@@ -52,6 +54,10 @@ const { alt = "Portrait of Feichuan" } = Astro.props;
     }> = [];
     let scattered = true;
     let animating = false;
+    let transitioning = false;
+    let pointerActive = false;
+    let pointerX = 256;
+    let pointerY = 256;
     let startTime = 0;
     let frameId = 0;
 
@@ -93,38 +99,92 @@ const { alt = "Portrait of Feichuan" } = Astro.props;
       context.globalAlpha = 1;
     };
 
+    const ensureLoop = () => {
+      if (animating) return;
+      animating = true;
+      frameId = requestAnimationFrame(animate);
+    };
+
     const animate = () => {
       if (!animating) return;
       const elapsed = performance.now() - startTime;
       let settled = true;
 
-      for (const tile of tiles) {
-        if (elapsed < tile.delay) {
-          settled = false;
-          continue;
-        }
-        const targetX = scattered ? tile.scatterX : tile.tx;
-        const targetY = scattered ? tile.scatterY : tile.ty;
-        const targetScale = scattered ? 0.6 : 1;
-        const targetOpacity = scattered ? 0 : 1;
-        [tile.x, tile.vx] = springStep(tile.x, targetX, tile.vx);
-        [tile.y, tile.vy] = springStep(tile.y, targetY, tile.vy);
-        tile.scale += (targetScale - tile.scale) * 0.08;
-        tile.opacity += (targetOpacity - tile.opacity) * 0.08;
+      if (transitioning) {
+        let transitionSettled = true;
+        for (const tile of tiles) {
+          if (elapsed < tile.delay) {
+            transitionSettled = false;
+            continue;
+          }
+          const targetX = scattered ? tile.scatterX : tile.tx;
+          const targetY = scattered ? tile.scatterY : tile.ty;
+          const targetScale = scattered ? 0.6 : 1;
+          const targetOpacity = scattered ? 0 : 1;
+          [tile.x, tile.vx] = springStep(tile.x, targetX, tile.vx);
+          [tile.y, tile.vy] = springStep(tile.y, targetY, tile.vy);
+          tile.scale += (targetScale - tile.scale) * 0.08;
+          tile.opacity += (targetOpacity - tile.opacity) * 0.08;
 
-        if (
-          Math.abs(tile.x - targetX) > 0.3 ||
-          Math.abs(tile.y - targetY) > 0.3 ||
-          Math.abs(tile.vx) > 0.3 ||
-          Math.abs(tile.vy) > 0.3 ||
-          Math.abs(tile.opacity - targetOpacity) > 0.01
-        ) {
+          if (
+            Math.abs(tile.x - targetX) > 0.3 ||
+            Math.abs(tile.y - targetY) > 0.3 ||
+            Math.abs(tile.vx) > 0.3 ||
+            Math.abs(tile.vy) > 0.3 ||
+            Math.abs(tile.opacity - targetOpacity) > 0.01
+          ) {
+            transitionSettled = false;
+          }
+        }
+        if (transitionSettled) {
+          transitioning = false;
+        } else {
           settled = false;
+        }
+      } else if (!scattered) {
+        for (const tile of tiles) {
+          let targetX = tile.tx;
+          let targetY = tile.ty;
+          let targetScale = 1;
+          let targetOpacity = 1;
+
+          if (pointerActive) {
+            const tileCx = tile.tx + TILE_SIZE * 0.5;
+            const tileCy = tile.ty + TILE_SIZE * 0.5;
+            const dx = tileCx - pointerX;
+            const dy = tileCy - pointerY;
+            const dist = Math.hypot(dx, dy);
+            if (dist < REPEL_RADIUS) {
+              const norm = 1 - dist / REPEL_RADIUS;
+              const falloff = norm * norm;
+              const angle = dist > 0.01 ? Math.atan2(dy, dx) : Math.random() * Math.PI * 2;
+              targetX += Math.cos(angle) * REPEL_STRENGTH * falloff;
+              targetY += Math.sin(angle) * REPEL_STRENGTH * falloff;
+              targetScale = 1 - 0.34 * falloff;
+              targetOpacity = 1 - 0.25 * falloff;
+            }
+          }
+
+          [tile.x, tile.vx] = springStep(tile.x, targetX, tile.vx);
+          [tile.y, tile.vy] = springStep(tile.y, targetY, tile.vy);
+          tile.scale += (targetScale - tile.scale) * 0.16;
+          tile.opacity += (targetOpacity - tile.opacity) * 0.16;
+
+          if (
+            Math.abs(tile.x - targetX) > 0.25 ||
+            Math.abs(tile.y - targetY) > 0.25 ||
+            Math.abs(tile.vx) > 0.25 ||
+            Math.abs(tile.vy) > 0.25 ||
+            Math.abs(tile.scale - targetScale) > 0.005 ||
+            Math.abs(tile.opacity - targetOpacity) > 0.005
+          ) {
+            settled = false;
+          }
         }
       }
 
       draw();
-      if (settled) {
+      if (settled && !transitioning && !pointerActive) {
         animating = false;
         return;
       }
@@ -132,8 +192,9 @@ const { alt = "Portrait of Feichuan" } = Astro.props;
     };
 
     const transition = (nextScattered: boolean, originX: number, originY: number) => {
-      if (animating) return;
+      if (transitioning) return;
       scattered = nextScattered;
+      transitioning = true;
       const originCol = originX < canvas.width * 0.5 ? 0 : GRID - 1;
       const originRow = originY < canvas.height * 0.5 ? 0 : GRID - 1;
       const maxDistance = Math.hypot(GRID - 1, GRID - 1);
@@ -156,8 +217,7 @@ const { alt = "Portrait of Feichuan" } = Astro.props;
 
       canvas.setAttribute("aria-label", scattered ? "Assemble portrait of Feichuan" : "Scatter portrait of Feichuan");
       startTime = performance.now();
-      animating = true;
-      frameId = requestAnimationFrame(animate);
+      ensureLoop();
     };
 
     const initialize = () => {
@@ -200,6 +260,28 @@ const { alt = "Portrait of Feichuan" } = Astro.props;
       transition(false, canvas.width, 0);
     };
 
+    const updatePointer = (event: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      pointerX = (event.clientX - rect.left) * (canvas.width / rect.width);
+      pointerY = (event.clientY - rect.top) * (canvas.height / rect.height);
+    };
+
+    canvas.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "mouse" || tiles.length === 0) return;
+      pointerActive = true;
+      updatePointer(event);
+      ensureLoop();
+    });
+    canvas.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse" || tiles.length === 0) return;
+      pointerActive = true;
+      updatePointer(event);
+      ensureLoop();
+    });
+    canvas.addEventListener("pointerleave", () => {
+      pointerActive = false;
+      if (tiles.length > 0) ensureLoop();
+    });
     canvas.addEventListener("click", (event) => {
       const rect = canvas.getBoundingClientRect();
       const x = (event.clientX - rect.left) * (canvas.width / rect.width);

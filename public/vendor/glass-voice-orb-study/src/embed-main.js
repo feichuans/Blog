@@ -16,6 +16,11 @@
   const LONG_PRESS_MS = 360;
   const DRAG_THRESHOLD = 7;
   const ORB_RADIUS = 84;
+  const HOME_SNAP_RADIUS = 44;
+  const THROW_MIN_SPEED = 110;
+  const THROW_MAX_SPEED = 1800;
+  const THROW_DAMPING = 4.2;
+  const BOUNCE_FACTOR = -0.38;
   const DEFAULT_REPLY = "这是 About 页面中的交互占位回复，后端知识库尚未接入。";
   let releaseTimer = 0;
   let pressTimer = 0;
@@ -28,8 +33,16 @@
   let originY = 0;
   let offsetX = 0;
   let offsetY = 0;
+  let velX = 0;
+  let velY = 0;
+  let lastMoveX = 0;
+  let lastMoveY = 0;
+  let lastMoveTime = 0;
+  let throwing = false;
+  let snappingHome = false;
   let lastFrame = performance.now();
   let startTime = performance.now();
+  const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   window.SIRI_RENDERER = renderer;
   window.SIRI_STATE = state;
@@ -139,28 +152,114 @@
     setMessage("Hold to speak", "Dragging the orb.");
   }
 
-  function applyOffset(x, y) {
+  function getOffsetBounds() {
     const rect = stage.getBoundingClientRect();
     const centerX = rect.left + rect.width * 0.5;
     const centerY = rect.top + rect.height * 0.5;
-    const minX = ORB_RADIUS - centerX;
-    const maxX = window.innerWidth - ORB_RADIUS - centerX;
-    const minY = ORB_RADIUS - centerY;
-    const maxY = window.innerHeight - ORB_RADIUS - centerY;
-    offsetX = Math.max(minX, Math.min(maxX, x));
-    offsetY = Math.max(minY, Math.min(maxY, y));
+    return {
+      minX: ORB_RADIUS - centerX,
+      maxX: window.innerWidth - ORB_RADIUS - centerX,
+      minY: ORB_RADIUS - centerY,
+      maxY: window.innerHeight - ORB_RADIUS - centerY,
+    };
+  }
+
+  function syncHomeIndicators() {
+    const dist = Math.hypot(offsetX, offsetY);
+    stage.dataset.orbAway = String(dist > 28);
+    stage.dataset.orbNearHome = String(dragging && dist < HOME_SNAP_RADIUS);
+  }
+
+  function applyOffset(x, y) {
+    const b = getOffsetBounds();
+    offsetX = Math.max(b.minX, Math.min(b.maxX, x));
+    offsetY = Math.max(b.minY, Math.min(b.maxY, y));
     surface.style.setProperty("--orb-x", `${offsetX}px`);
     surface.style.setProperty("--orb-y", `${offsetY}px`);
+    syncHomeIndicators();
+  }
+
+  function startSnapHome() {
+    throwing = false;
+    if (reducedMotion()) {
+      velX = 0;
+      velY = 0;
+      snappingHome = false;
+      applyOffset(0, 0);
+      return;
+    }
+    snappingHome = true;
+  }
+
+  function stepOrbPhysics(dt) {
+    if (dragging || state.mode === "dialog") return;
+    if (snappingHome) {
+      const k = 150;
+      const d = 18;
+      velX += (-offsetX * k - velX * d) * dt;
+      velY += (-offsetY * k - velY * d) * dt;
+      offsetX += velX * dt;
+      offsetY += velY * dt;
+      if (Math.hypot(offsetX, offsetY) < 0.45 && Math.hypot(velX, velY) < 4) {
+        offsetX = 0;
+        offsetY = 0;
+        velX = 0;
+        velY = 0;
+        snappingHome = false;
+      }
+      surface.style.setProperty("--orb-x", `${offsetX}px`);
+      surface.style.setProperty("--orb-y", `${offsetY}px`);
+      syncHomeIndicators();
+      return;
+    }
+    if (!throwing) return;
+    const b = getOffsetBounds();
+    let nx = offsetX + velX * dt;
+    let ny = offsetY + velY * dt;
+    if (nx < b.minX) {
+      nx = b.minX;
+      velX *= BOUNCE_FACTOR;
+    } else if (nx > b.maxX) {
+      nx = b.maxX;
+      velX *= BOUNCE_FACTOR;
+    }
+    if (ny < b.minY) {
+      ny = b.minY;
+      velY *= BOUNCE_FACTOR;
+    } else if (ny > b.maxY) {
+      ny = b.maxY;
+      velY *= BOUNCE_FACTOR;
+    }
+    const damp = Math.exp(-THROW_DAMPING * dt);
+    velX *= damp;
+    velY *= damp;
+    offsetX = nx;
+    offsetY = ny;
+    if (Math.hypot(velX, velY) < 12) {
+      velX = 0;
+      velY = 0;
+      throwing = false;
+    }
+    surface.style.setProperty("--orb-x", `${offsetX}px`);
+    surface.style.setProperty("--orb-y", `${offsetY}px`);
+    syncHomeIndicators();
   }
 
   function beginPress(event, canDrag) {
     if (pointerId !== null || dialog.contains(event.target)) return;
     event.preventDefault();
+    throwing = false;
+    snappingHome = false;
+    velX = 0;
+    velY = 0;
     pointerId = event.pointerId;
     clickArmed = true;
     dragging = false;
     startX = event.clientX;
     startY = event.clientY;
+    lastMoveX = event.clientX;
+    lastMoveY = event.clientY;
+    lastMoveTime = performance.now();
     originX = offsetX;
     originY = offsetY;
     if (canDrag) hitTarget.setPointerCapture(pointerId);
@@ -184,7 +283,18 @@
       stage.dataset.orbMoved = "true";
       status.textContent = "Dragging the complete canvas surface.";
     }
-    if (dragging) applyOffset(originX + dx, originY + dy);
+    if (dragging) {
+      const now = performance.now();
+      const dt = Math.max(0.008, (now - lastMoveTime) / 1000);
+      const instX = (event.clientX - lastMoveX) / dt;
+      const instY = (event.clientY - lastMoveY) / dt;
+      velX = velX * 0.45 + instX * 0.55;
+      velY = velY * 0.45 + instY * 0.55;
+      lastMoveX = event.clientX;
+      lastMoveY = event.clientY;
+      lastMoveTime = now;
+      applyOffset(originX + dx, originY + dy);
+    }
   }
 
   function endPress(event) {
@@ -195,7 +305,30 @@
     delete surface.dataset.dragging;
     if (dragging) {
       dragging = false;
-      status.textContent = "Idle. Orb repositioned.";
+      const idleMs = performance.now() - lastMoveTime;
+      if (idleMs > 85) {
+        velX = 0;
+        velY = 0;
+      }
+      const distHome = Math.hypot(offsetX, offsetY);
+      const speed = Math.hypot(velX, velY);
+      if (distHome < HOME_SNAP_RADIUS) {
+        startSnapHome();
+        status.textContent = "Idle. Orb returned home.";
+      } else if (!reducedMotion() && speed > THROW_MIN_SPEED) {
+        if (speed > THROW_MAX_SPEED) {
+          const s = THROW_MAX_SPEED / speed;
+          velX *= s;
+          velY *= s;
+        }
+        throwing = true;
+        status.textContent = "Idle. Orb gliding.";
+      } else {
+        velX = 0;
+        velY = 0;
+        syncHomeIndicators();
+        status.textContent = "Idle. Orb repositioned.";
+      }
     } else if (state.mode === "listening") {
       enterThinking(DEFAULT_REPLY);
     } else if (clickArmed) {
@@ -209,6 +342,7 @@
     const now = performance.now();
     const dt = Math.min(0.05, (now - lastFrame) / 1000);
     lastFrame = now;
+    stepOrbPhysics(dt);
     const audio = meter.sample();
     const channels = state.step(dt, audio);
     channels.audio = audio;
@@ -230,6 +364,12 @@
   hitTarget.addEventListener("pointerdown", (event) => beginPress(event, true));
   hitTarget.addEventListener("pointermove", movePress);
   control.addEventListener("pointerdown", (event) => beginPress(event, false));
+  stage.addEventListener("dblclick", (event) => {
+    if (dialog.contains(event.target) || control.contains(event.target)) return;
+    if (Math.hypot(offsetX, offsetY) < 4) return;
+    startSnapHome();
+    status.textContent = "Orb returned home.";
+  });
   window.addEventListener("pointerup", endPress);
   window.addEventListener("pointercancel", (event) => {
     if (event.pointerId !== pointerId) return;
