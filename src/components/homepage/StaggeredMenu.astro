@@ -1,6 +1,7 @@
 ---
 import meshPost from "@/assets/mesh-post.png";
 import { UiSoundToggle } from "@/components/ui/UiSoundToggle";
+import ThemeToggle from "@/components/layout/ThemeToggle.astro";
 
 type MenuItem = {
   label: string;
@@ -25,6 +26,7 @@ interface Props {
   openMenuButtonColor?: string;
   accentColor?: string;
   closeOnClickAway?: boolean;
+  showThemeToggle?: boolean;
 }
 
 const {
@@ -39,6 +41,7 @@ const {
   openMenuButtonColor = "#141413",
   accentColor = "#5227FF",
   closeOnClickAway = true,
+  showThemeToggle = false,
 } = Astro.props;
 
 const preparedColors = colors.length ? colors.slice(0, 4) : ["#1e1e22", "#35353c"];
@@ -72,6 +75,11 @@ const offscreen = position === "left" ? "-100%" : "100%";
     <div class="sm-header-actions">
       <div class="sm-presence-host" data-presence-host></div>
       <div class="sm-chat-host" data-chat-host></div>
+      {showThemeToggle && (
+        <div class="sm-theme-host" data-theme-host>
+          <ThemeToggle inNav />
+        </div>
+      )}
       <button
         class="sm-toggle"
         data-sm-toggle
@@ -273,9 +281,12 @@ const offscreen = position === "left" ? "-100%" : "100%";
     box-sizing: border-box;
     display: flex;
     width: 100%;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    padding: 2rem;
+    padding: clamp(1rem, 2.5vw, 2rem);
+    padding-inline-start: max(clamp(1rem, 2.5vw, 2rem), env(safe-area-inset-left, 0px));
+    padding-inline-end: max(clamp(1rem, 2.5vw, 2rem), env(safe-area-inset-right, 0px));
+    padding-block-start: max(clamp(1rem, 2.5vw, 2rem), env(safe-area-inset-top, 0px));
     background: transparent;
     pointer-events: none;
   }
@@ -288,19 +299,21 @@ const offscreen = position === "left" ? "-100%" : "100%";
   .sm-header-actions {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--fc-space-3, 12px);
   }
 
   .sm-presence-host,
-  .sm-chat-host {
+  .sm-chat-host,
+  .sm-theme-host {
     display: flex;
     align-items: center;
   }
 
   .sm-logo {
     display: flex;
-    width: 3rem;
-    height: 3rem;
+    flex-shrink: 0;
+    width: clamp(2.5rem, 6vw, 3rem);
+    height: clamp(2.5rem, 6vw, 3rem);
     align-items: center;
     user-select: none;
   }

@@ -76,7 +76,7 @@ function Sidebar({
         type="button"
         onClick={onToggle}
         aria-label={open ? "Close components sidebar" : "Open components sidebar"}
-        className="pointer-events-auto absolute left-4 top-4 z-50 grid size-9 place-items-center rounded-lg bg-popover text-foreground/60 shadow-sm"
+        className="pointer-events-auto absolute left-4 top-[var(--site-header-height)] z-50 grid size-9 place-items-center rounded-lg bg-popover text-foreground/60 shadow-sm"
       >
         <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
           <rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -90,7 +90,7 @@ function Sidebar({
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
         className="pointer-events-auto h-full w-[300px] rounded-[28px] bg-card p-4 pl-6"
       >
-        <h2 className="mt-16 text-sm font-semibold text-foreground">Components</h2>
+        <h2 className="mt-[calc(var(--site-header-height)+3rem)] text-sm font-semibold text-foreground">Components</h2>
         <ul className="relative mt-4 flex flex-col gap-1 pl-6">
           <span className="absolute left-2 top-[168px] size-1.5 rounded-full bg-[#FC4C01]" />
           {COMPONENTS.map((name) => (
@@ -117,7 +117,7 @@ export default function StickerForgeShowcase() {
   const [descOpen, setDescOpen] = useState(false);
 
   return (
-    <div className="h-screen overflow-hidden bg-background p-2">
+    <div className="h-dvh overflow-hidden bg-background p-2">
       <div className="relative flex h-full min-w-0 overflow-hidden">
         <Sidebar open={navOpen} onToggle={() => setNavOpen((value) => !value)} />
 

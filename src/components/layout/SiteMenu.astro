@@ -2,6 +2,12 @@
 import StaggeredMenu from "@/components/homepage/StaggeredMenu.astro";
 import RealtimeIsland from "@/components/realtime/RealtimeIsland.astro";
 
+interface Props {
+  showThemeToggle?: boolean;
+}
+
+const { showThemeToggle = true } = Astro.props;
+
 const menuItems = [
   { label: "About", link: "/about", ariaLabel: "Go to About" },
   { label: "Friends", link: "/friends", ariaLabel: "Go to Friends" },
@@ -28,5 +34,6 @@ const socialItems = [
   menuButtonColor="var(--fc-ink)"
   openMenuButtonColor="#141413"
   logoUrl="/feichuan-logo.svg"
+  showThemeToggle={showThemeToggle}
 />
 <RealtimeIsland inNav />

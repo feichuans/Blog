@@ -1,4 +1,4 @@
-import { Suspense, lazy, useMemo, useState, type ComponentType } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState, type ComponentType } from "react";
 import { motion } from "motion/react";
 import { DescriptionPanel } from "@/components/sticker-forge/DescriptionPanel";
 import {
@@ -34,7 +34,7 @@ function Sidebar({
         type="button"
         onClick={onToggle}
         aria-label={open ? "Close components sidebar" : "Open components sidebar"}
-        className="pointer-events-auto absolute left-4 top-4 z-50 grid size-9 place-items-center rounded-lg bg-popover text-foreground/60 shadow-sm"
+        className="pointer-events-auto absolute left-4 top-[var(--site-header-height)] z-50 grid size-9 place-items-center rounded-lg bg-popover text-foreground/60 shadow-sm"
       >
         <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
           <rect
@@ -57,7 +57,7 @@ function Sidebar({
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
         className="pointer-events-auto h-full w-[300px] rounded-[28px] bg-card p-4 pl-6"
       >
-        <h2 className="mt-16 text-sm font-semibold text-foreground">Components</h2>
+        <h2 className="mt-[calc(var(--site-header-height)+3rem)] text-sm font-semibold text-foreground">Components</h2>
         <ul className="relative mt-4 flex flex-col gap-1 pl-6">
           <span
             className="absolute left-2 size-1.5 rounded-full bg-[#FC4C01] transition-[top] duration-200"
@@ -71,7 +71,7 @@ function Sidebar({
                   type="button"
                   onClick={() => onSelect(item.slug)}
                   className={cn(
-                    "flex w-full rounded-lg p-1 text-left text-sm transition-colors",
+                    "flex w-full min-w-0 rounded-lg p-1 text-start text-sm transition-colors",
                     active
                       ? "text-foreground"
                       : "text-foreground/55 hover:text-foreground",
@@ -118,9 +118,28 @@ export default function ComponentsShowcase({
 }: {
   initialSlug?: ComponentSlug;
 }) {
-  const [navOpen, setNavOpen] = useState(true);
+  const [isNarrow, setIsNarrow] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 768,
+  );
+  const [navOpen, setNavOpen] = useState(
+    () => typeof window === "undefined" || window.innerWidth >= 768,
+  );
   const [descOpen, setDescOpen] = useState(false);
   const [activeSlug, setActiveSlug] = useState<ComponentSlug>(initialSlug);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => {
+      setIsNarrow(mq.matches);
+      if (mq.matches) {
+        setNavOpen(false);
+        setDescOpen(false);
+      }
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const active =
     componentRegistry.find((item) => item.slug === activeSlug) ??
@@ -129,7 +148,7 @@ export default function ComponentsShowcase({
   return (
     <ShapeProvider>
       <IconProvider>
-        <div className="h-screen overflow-hidden bg-background p-2">
+        <div className="h-dvh overflow-hidden bg-background p-2">
           <div className="relative flex h-full min-w-0 overflow-hidden">
             <Sidebar
               open={navOpen}
@@ -138,6 +157,7 @@ export default function ComponentsShowcase({
               onSelect={(slug) => {
                 setActiveSlug(slug);
                 setDescOpen(false);
+                if (isNarrow) setNavOpen(false);
               }}
               items={componentRegistry}
             />
@@ -145,13 +165,16 @@ export default function ComponentsShowcase({
             <motion.div
               initial={false}
               animate={{
-                paddingLeft: navOpen ? 308 : 0,
-                paddingRight: descOpen ? 440 : 0,
+                paddingLeft: !isNarrow && navOpen ? 308 : 0,
+                paddingRight: !isNarrow && descOpen ? 440 : 0,
               }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
               className="h-full min-w-0 flex-1"
             >
-              <div className="relative h-full overflow-hidden rounded-[45px] bg-card p-4">
+              <div
+                data-showcase-preview
+                className="relative h-full overflow-hidden rounded-[45px] bg-card p-4"
+              >
                 <div
                   className={cn(
                     "h-full overflow-auto rounded-[32px]",

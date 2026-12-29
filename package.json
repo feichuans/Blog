@@ -7,7 +7,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "bp": "pnpm build && pnpm preview"
+    "bp": "pnpm build && pnpm preview",
+    "test:spacing": "python3.13 tools/verify-spacing.py"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.3.0",

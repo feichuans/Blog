@@ -19,12 +19,12 @@ const getToolName = (file: string) => {
   <!-- 原本整页走 slate 色阶 + dark: 双色号。slate 是冷灰（H≈250），跟全站暖纸
        调（H=98）互相打架；且既然 --fc-* 本身按 data-fc-theme 切换，一套语义值
        就够，不需要维护第二组。 -->
-  <div class="h-screen pt-20 overflow-hidden flex flex-col font-sans bg-[var(--fc-surface-page)]">
+  <div class="h-dvh pt-[var(--site-page-top)] overflow-hidden flex flex-col font-sans bg-[var(--fc-surface-page)]">
 
     <!-- Desktop / App Grid Area -->
-    <main class="flex-1 p-8 overflow-auto">
-      <div class="max-w-7xl mx-auto">
-        <h1 class="text-3xl font-bold mb-8 tracking-tight text-[var(--fc-ink)]">Apps</h1>
+    <main class="flex-1 overflow-auto pb-[var(--site-section-gap)]">
+      <div class="tools-shell w-full max-w-[var(--fc-layout-container-max)] mx-auto px-[var(--site-gutter)]">
+        <h1 class="text-3xl font-bold mb-[max(var(--site-header-gap),3rem)] tracking-tight text-[var(--fc-ink)]">Apps</h1>
         
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
           {tools.map((Tool, index) => {
@@ -36,7 +36,7 @@ const getToolName = (file: string) => {
             return (
               <button 
                 data-app-id={id}
-                class="app-icon group flex flex-col items-center gap-3 p-4 rounded-xl hover:bg-[var(--fc-surface-inset)] transition-all focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fc-border-focus)]"
+                class="app-icon group flex flex-col items-center gap-2 p-3 sm:p-4 rounded-xl hover:bg-[var(--fc-surface-inset)] transition-all focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fc-border-focus)]"
               >
                 <div 
                   class="w-16 h-16 rounded-2xl shadow-lg flex items-center justify-center text-white text-2xl font-bold transform group-hover:scale-105 transition-transform"

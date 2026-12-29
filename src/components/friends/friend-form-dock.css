@@ -31,7 +31,7 @@
 .friend-dock-trigger {
   appearance: none;
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 0;
   z-index: 1;
   display: inline-flex;
@@ -99,7 +99,8 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  margin: -4px -4px 0 0;
+  margin-block-start: -4px;
+  margin-inline-end: -4px;
   padding: 0;
   border: 0;
   border-radius: 8px;

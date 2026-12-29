@@ -108,6 +108,7 @@ html,
 body {
   overflow: hidden;
   height: 100vh;
+  height: 100dvh;
 }
 
 .smooth-content {
@@ -205,9 +206,9 @@ body {
 
 /* Helper styles for remark-github-blockquote-alert */
 .markdown-alert {
-  border-left: 0.25rem solid var(--alert-accent, var(--fc-border-strong));
+  border-inline-start: 0.25rem solid var(--alert-accent, var(--fc-border-strong));
   padding: 0.5rem 1rem;
-  margin-bottom: 1rem;
+  margin-block-end: 1rem;
   border-radius: 0.25rem;
   background-color: var(--color-muted);
 }
@@ -216,12 +217,12 @@ body {
   display: flex;
   align-items: center;
   font-weight: bold;
-  margin-bottom: 0.5rem;
+  margin-block-end: 0.5rem;
   color: var(--alert-accent, inherit);
 }
 
 .markdown-alert-title svg {
-  margin-right: 0.5rem;
+  margin-inline-end: 0.5rem;
   width: 16px;
   height: 16px;
 }

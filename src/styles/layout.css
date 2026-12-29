@@ -2,11 +2,17 @@
  * import this file; demo surfaces opt in rather than inheriting page styles. */
 :root {
   --site-gutter: clamp(var(--fc-layout-gutter-phone), calc(8vw - 2rem), var(--fc-layout-gutter-desktop));
+  --site-header-height: clamp(4.5rem, 8vw, 7rem);
   --site-page-top: clamp(6rem, 10vw, 8rem);
+  --site-scroll-offset: calc(var(--site-header-height) + var(--fc-space-4));
   --site-section-gap: clamp(var(--fc-space-12), 8vw, var(--fc-space-24));
   --site-header-gap: clamp(var(--fc-space-8), 5vw, var(--fc-space-16));
   --site-title-size: clamp(var(--fc-text-3xl), calc(1.3rem + 1.5vw), var(--fc-text-4xl));
   --site-heading-size: clamp(var(--fc-text-xl), calc(1rem + 0.6vw), var(--fc-text-2xl));
+}
+
+html {
+  scroll-padding-block-start: var(--site-scroll-offset);
 }
 
 .site-shell {

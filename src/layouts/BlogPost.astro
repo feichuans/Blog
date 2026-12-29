@@ -80,9 +80,9 @@ const bannerURL = typeof banner === "string" ? banner : banner?.src;
     <div class="reader-mask-bottom"></div>
 
     {/* Content area */}
-    <div class="flex items-start w-screen min-h-screen">
+    <div class="flex items-start w-full min-h-dvh">
       {/* 左侧返回按钮 — 固定居中 */}
-      <div class="reader-back-col max-md:hidden">
+      <div class="reader-back-col">
         <a href="/" class="reader-back" data-astro-prefetch title="返回首页">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 18 9 12 15 6"></polyline>
@@ -90,8 +90,8 @@ const bannerURL = typeof banner === "string" ? banner : banner?.src;
         </a>
       </div>
 
-      <div class="flex-1 flex justify-center pt-[124px]">
-        <div class="reader-article prose prose-lg max-w-3xl w-full px-6 pb-20">
+      <div class="min-w-0 flex-1 flex justify-center pt-[var(--site-page-top)]">
+        <div class="reader-article min-w-0 prose prose-lg max-w-[calc(var(--fc-layout-prose-max)+2*var(--site-gutter))] w-full px-[var(--site-gutter)] pb-20">
           {/* 标题 */}
           <h1 class="reader-title">{title}</h1>
 
@@ -140,8 +140,8 @@ const bannerURL = typeof banner === "string" ? banner : banner?.src;
       </div>
 
       {/* 右侧栏：设置 */}
-      <aside class="sticky top-[124px] w-16 flex flex-col gap-4 pt-[124px] max-md:hidden">
-        <div class="flex justify-end pr-4">
+      <aside class="sticky top-[var(--site-page-top)] self-start w-16 flex flex-col gap-4 mt-[var(--site-page-top)] max-md:hidden">
+        <div class="flex justify-end pe-4">
           <ReaderControls client:load />
         </div>
       </aside>
@@ -150,7 +150,7 @@ const bannerURL = typeof banner === "string" ? banner : banner?.src;
     <ScrollIsland headings={headings} title={title} />
 
     {/* 评论 */}
-    <div class="max-w-3xl mx-auto px-6 pb-20 g-not">
+    <div class="max-w-[calc(var(--fc-layout-prose-max)+2*var(--site-gutter))] mx-auto px-[var(--site-gutter)] pb-20 g-not">
       <div class="reader-comments-divider"></div>
       <div id="tcomment" class="g-not"></div>
     </div>
@@ -215,11 +215,14 @@ const bannerURL = typeof banner === "string" ? banner : banner?.src;
     position: sticky;
     top: 50vh;
     transform: translateY(-50%);
-    width: 72px;
+    width: 4rem;
     display: flex;
     justify-content: center;
     flex-shrink: 0;
     z-index: 10;
+  }
+  @media (width < 48rem) {
+    .reader-back-col { display: none; }
   }
   .reader-back {
     display: flex;
@@ -260,13 +263,13 @@ const bannerURL = typeof banner === "string" ? banner : banner?.src;
     background: linear-gradient(to top, color-mix(in srgb, var(--reader-bg) 80%, transparent), transparent);
   }
 
-  /* 标题 */
+  /* 标题 — 外宽内窄：紧贴自己的元信息（12px），分隔线后再拉开到正文（32px） */
   .reader-title {
     font-size: 2rem;
     font-weight: 700;
     line-height: 1.3;
     color: var(--reader-heading);
-    margin-bottom: 1.5rem;
+    margin-bottom: var(--fc-space-3, 12px);
     letter-spacing: -0.01em;
     transition: color 0.4s ease;
   }
@@ -276,11 +279,11 @@ const bannerURL = typeof banner === "string" ? banner : banner?.src;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1rem;
+    gap: var(--fc-space-2, 8px) var(--fc-space-4, 16px);
     font-size: 0.875rem;
     color: var(--reader-secondary);
-    padding-bottom: 1.5rem;
-    margin-bottom: 1.5rem;
+    padding-bottom: var(--fc-space-6, 24px);
+    margin-bottom: var(--fc-space-8, 32px);
     border-bottom: 1px solid var(--reader-border);
     transition: color 0.4s ease, border-color 0.4s ease;
   }

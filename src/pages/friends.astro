@@ -5,7 +5,6 @@
 // 友链表单是右下角 Motion layoutId 翻转按钮。
 import BaseHead from "@/components/layout/BaseHead.astro";
 import SiteMenu from "@/components/layout/SiteMenu.astro";
-import ThemeToggle from "@/components/layout/ThemeToggle.astro";
 import { FriendFormDock } from "@/components/friends/FriendFormDock";
 import { StampGallery } from "@/components/friends/StampGallery";
 import "@/styles/tailwind.css";
@@ -49,7 +48,6 @@ const all: FriendItem[] = [...friends, ...reading];
   </head>
   <body class="friends-page">
     <SiteMenu />
-    <ThemeToggle />
 
     <main>
       <section class="stamp-hero" aria-label="朋友与常读站点">
@@ -115,6 +113,7 @@ const all: FriendItem[] = [...friends, ...reading];
     width: 100%;
     min-height: 100svh;
     padding-bottom: 28vh;
+    overflow-x: clip;
   }
   .stamp-hero .stamp-stage {
     position: relative;
@@ -122,14 +121,14 @@ const all: FriendItem[] = [...friends, ...reading];
   .page-head {
     position: absolute;
     z-index: 4;
-    top: max(88px, calc(env(safe-area-inset-top, 0px) + 72px));
+    top: max(var(--site-page-top), calc(env(safe-area-inset-top, 0px) + var(--site-header-height)));
     inset-inline-start: 0;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    width: min(36rem, calc(100% - 40px));
-    max-width: 640px;
-    padding-inline: 24px;
+    width: min(36rem, 100%);
+    max-width: calc(640px + 2 * var(--site-gutter));
+    padding-inline: var(--site-gutter);
     pointer-events: none;
   }
   .stamp-kicker {
@@ -169,9 +168,9 @@ const all: FriendItem[] = [...friends, ...reading];
 
   @media (max-width: 640px) {
     .page-head {
-      top: max(76px, calc(env(safe-area-inset-top, 0px) + 60px));
-      width: min(100%, calc(100% - 32px));
-      padding-inline: 20px;
+      top: max(var(--site-page-top), calc(env(safe-area-inset-top, 0px) + var(--site-header-height)));
+      width: 100%;
+      padding-inline: var(--site-gutter);
       gap: 10px;
     }
     article { font-size: 14px; line-height: 22px; }

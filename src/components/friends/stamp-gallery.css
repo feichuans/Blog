@@ -17,7 +17,8 @@
   width: 100%;
   height: calc(var(--stamp-bands, 1) * 100dvh);
   min-height: 100svh;
-  overflow: visible;
+  overflow-x: clip;
+  overflow-y: visible;
   background: var(--paper-bg, #f6f2ea);
   color: #1c1b19;
 }

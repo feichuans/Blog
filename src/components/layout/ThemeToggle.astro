@@ -1,15 +1,19 @@
 ---
 /** 全站亮暗切换。三态循环 system → light → dark，"跟随系统"因此可以回去。
  *
- * 不放进 StaggeredMenu 的 header：那个 header 是 position: absolute 且
- * pointer-events: none，加进去要连带改它的布局契约。独立 fixed 元素更省事，
- * 定位对齐到菜单按钮左侧（right: 2rem + 按钮 1.875rem + 间距）。
+ * 传入 inNav 时由 StaggeredMenu 的 .sm-header-actions 参与 flex 排布，
+ * 避免与 ChatDock / PresenceToggle 硬编码坐标重叠。
  */
+interface Props {
+  inNav?: boolean;
+}
+
+const { inNav = false } = Astro.props;
 ---
 
 <button
   id="site-theme-toggle"
-  class="theme-toggle g-not"
+  class:list={["theme-toggle g-not", inNav && "theme-toggle--nav"]}
   type="button"
   aria-label="切换主题"
   title="切换主题"
@@ -63,10 +67,10 @@
   .theme-toggle {
     position: fixed;
     top: 2rem;
-    /* 2rem 页边距 + 菜单按钮 1.875rem + 1rem 间距 */
     right: calc(2rem + 1.875rem + 1rem);
     z-index: 20;
     display: inline-flex;
+    flex-shrink: 0;
     width: 1.875rem;
     height: 1.875rem;
     align-items: center;
@@ -81,6 +85,13 @@
       color var(--fc-motion-hover),
       opacity var(--fc-motion-hover);
     opacity: 0.65;
+  }
+
+  .theme-toggle--nav {
+    position: relative;
+    top: auto;
+    right: auto;
+    z-index: auto;
   }
 
   .theme-toggle:hover {

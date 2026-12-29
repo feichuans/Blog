@@ -105,13 +105,13 @@ const labs = [
 
 <style>
   .labs-page {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 6rem 2rem 4rem;
+    max-inline-size: var(--fc-layout-container-max);
+    margin-inline: auto;
+    padding: var(--site-page-top) var(--site-gutter) var(--site-section-gap);
   }
 
   .labs-header {
-    margin-bottom: 3rem;
+    margin-block-end: var(--site-header-gap);
   }
 
   /* --text-primary / --text-secondary 全站没有定义，一直在吃 #1a1a1a / #666
@@ -131,7 +131,7 @@ const labs = [
 
   .labs-grid {
     display: grid;
-    gap: 1rem;
+    gap: var(--fc-space-6);
   }
 
   /* 卡片原来是白色 alpha 叠底 + 黑色 alpha 描边：白 alpha 在暗底会发光，
@@ -140,7 +140,8 @@ const labs = [
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 1.5rem 2rem;
+    gap: var(--fc-space-4);
+    padding: var(--fc-space-4) var(--fc-space-6);
     border-radius: 12px;
     border: 1px solid var(--fc-border);
     background: var(--fc-surface-raised);
@@ -160,6 +161,10 @@ const labs = [
     transform: translateY(-1px);
   }
 
+  .lab-card-content {
+    min-width: 0;
+  }
+
   .lab-card-content h2 {
     font-size: 1.2rem;
     font-weight: 600;
@@ -168,15 +173,15 @@ const labs = [
   }
 
   .lab-card-content p {
-    margin: 0.4rem 0 0;
+    margin: var(--fc-space-1) 0 0;
     font-size: 0.9rem;
     color: var(--fc-ink-meta);
   }
 
   .lab-tags {
     display: flex;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
+    gap: var(--fc-space-2);
+    margin-top: var(--fc-space-3);
     flex-wrap: wrap;
   }
 

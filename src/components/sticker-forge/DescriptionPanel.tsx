@@ -72,7 +72,7 @@ export function DescriptionPanel({
         type="button"
         onClick={onToggle}
         aria-label={open ? "Close description" : "Open description"}
-        className="fixed right-[430px] top-5 z-[55] inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/80 px-3 py-1.5 text-[11px] font-medium text-foreground/70 backdrop-blur transition-colors hover:text-foreground"
+        className="fixed bottom-5 right-5 z-[55] inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-muted/90 px-3 py-1.5 text-[11px] font-medium text-foreground/80 shadow-sm backdrop-blur transition-colors hover:text-foreground"
       >
         {open ? (
           <PanelRightClose className="size-3.5" />
@@ -86,13 +86,13 @@ export function DescriptionPanel({
         initial={false}
         animate={{ x: open ? 0 : 440, opacity: open ? 1 : 0 }}
         transition={{ type: "spring", stiffness: 300, damping: 32 }}
-        className="absolute inset-y-0 right-0 z-40 w-[420px] overflow-hidden rounded-[28px] border-l border-border bg-background shadow-xl"
+        className="absolute inset-y-0 right-0 z-40 w-[min(420px,100%)] overflow-hidden rounded-[28px] border-s border-border bg-background shadow-xl"
       >
         <div
           data-lenis-prevent
-          className="h-full w-[420px] overflow-y-auto p-7 pt-16"
+          className="h-full w-full overflow-y-auto p-6 pt-16 sm:p-7 sm:pt-16"
         >
-          <div className="flex flex-col gap-10 text-left">
+          <div className="flex flex-col gap-10 text-start">
             <div className="flex flex-col gap-3">
               <SectionLabel>{meta.name}</SectionLabel>
               <p className="text-xl font-semibold leading-relaxed text-foreground/90">

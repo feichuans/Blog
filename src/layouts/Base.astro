@@ -5,7 +5,6 @@ import Mouse from "../components/layout/Mouse.astro";
 import SiteMenu from "@/components/layout/SiteMenu.astro";
 import OnDevMode from "@/components/layout/OnDevMode.astro";
 import Footer from "@/components/layout/Footer.astro";
-import ThemeToggle from "@/components/layout/ThemeToggle.astro";
 
 import "../styles/global.css";
 export type Props = {
@@ -57,9 +56,7 @@ const {
     <slot name="intro" />
     {showDev && <OnDevMode />}
     {showMouse && <Mouse />}
-    {showMenu && <SiteMenu />}
-    {/* 文章页的明暗归 ReaderControls 管，不放第二个入口 */}
-    {showMenu && !readerPage && <ThemeToggle />}
+    {showMenu && <SiteMenu showThemeToggle={!readerPage} />}
 
     <div class:list={["smooth-wrapper", enableIntro && "slot"]}>
       <div
@@ -161,10 +158,12 @@ const {
         height: 100dvh;
         overflow-x: hidden;
         overflow-y: auto;
+        scroll-padding-block-start: var(--site-scroll-offset);
       }
 
       .smooth-content {
         min-height: 100vh;
+        min-height: 100dvh;
       }
 
       .slot {

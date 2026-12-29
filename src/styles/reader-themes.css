@@ -175,6 +175,7 @@
 }
 
 .reader-article {
+  overflow-wrap: anywhere;
   color: var(--reader-text);
   transition: font-size 0.3s cubic-bezier(0.16, 1, 0.3, 1),
               line-height 0.3s cubic-bezier(0.16, 1, 0.3, 1),
@@ -215,9 +216,21 @@
   transition: color 0.4s ease;
 }
 
-/* Headings — color override only, sizing handled by Tailwind prose */
+/* Headings — color override plus outer-wider / inner-narrow vertical rhythm */
 .reader-article :is(h1, h2, h3, h4, h5, h6) {
   color: var(--reader-heading);
+}
+.reader-article h2 {
+  margin-block: 2.5em 0.75em;
+}
+.reader-article h3 {
+  margin-block: 2em 0.5em;
+}
+.reader-article h4 {
+  margin-block: 1.5em 0.4em;
+}
+.reader-article :is(h2, h3, h4) + p {
+  margin-block-start: 0;
 }
 
 /* Strong */
@@ -266,7 +279,7 @@
 /* Blockquote */
 .reader-article blockquote {
   background: var(--reader-blockquote-bg);
-  border-left: 3px solid var(--reader-blockquote-border);
+  border-inline-start: 3px solid var(--reader-blockquote-border);
   border-radius: 0 0.5rem 0.5rem 0;
   padding: 0.75rem 1.25rem;
   margin: 1.5em 0;
@@ -290,13 +303,18 @@
   width: 100%;
   border-collapse: collapse;
   border-radius: 0.5rem;
-  overflow: hidden;
+  display: block;
+  overflow-x: auto;
+  overflow-wrap: normal;
+}
+.reader-article :is(th, td) {
+  min-width: 8rem;
 }
 .reader-article thead {
   background: var(--reader-table-header);
 }
 .reader-article th {
-  text-align: left;
+  text-align: start;
   padding: 0.625rem 0.75rem;
   font-weight: 500;
   color: var(--reader-heading);
@@ -322,7 +340,7 @@
 /* Lists */
 .reader-article ul,
 .reader-article ol {
-  padding-left: 1.5em;
+  padding-inline-start: 1.5em;
 }
 .reader-article li {
   margin: 0.35em 0;

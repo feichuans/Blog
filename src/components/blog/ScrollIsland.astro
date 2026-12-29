@@ -79,13 +79,13 @@ const navHeadings = headings.filter((h) => h.depth <= 3);
 <style>
   .scroll-island-container {
     position: fixed;
-    bottom: 20px;
+    bottom: max(20px, env(safe-area-inset-bottom, 0px));
     left: 0;
     width: 100%;
     display: flex;
     justify-content: center;
     z-index: 40;
-    padding-inline: 1rem;
+    padding-inline: var(--site-gutter);
     pointer-events: none;
     opacity: 0;
     transform: translateY(16px);
@@ -105,7 +105,8 @@ const navHeadings = headings.filter((h) => h.depth <= 3);
     --island-ring: transparent;
 
     pointer-events: auto;
-    width: 280px;
+    width: min(280px, 100%);
+    max-width: 100%;
     height: 44px;
     overflow: hidden;
     cursor: pointer;
@@ -139,7 +140,7 @@ const navHeadings = headings.filter((h) => h.depth <= 3);
       0.9997, 0.9998, 1, 1.0001, 1);
     transition: all 1s var(--elastic);
     height: 300px;
-    width: 320px;
+    width: min(320px, 100%);
     padding: 1.1em 1em;
     border-radius: 24px;
   }
@@ -178,7 +179,7 @@ const navHeadings = headings.filter((h) => h.depth <= 3);
     overflow: hidden;
     text-overflow: ellipsis;
     user-select: none;
-    padding-left: 4px;
+    padding-inline-start: 4px;
     height: 20px;
     line-height: 20px;
   }
@@ -218,7 +219,7 @@ const navHeadings = headings.filter((h) => h.depth <= 3);
   .island-nav-item {
     display: block;
     padding: 0.4em 0.7em;
-    padding-left: calc(0.7em + var(--depth, 0) * 0.75em);
+    padding-inline-start: calc(0.7em + var(--depth, 0) * 0.75em);
     color: color-mix(in oklab, var(--island-ink) 66%, var(--island-bg));
     font-size: 11.5px;
     text-decoration: none;
@@ -253,11 +254,11 @@ const navHeadings = headings.filter((h) => h.depth <= 3);
 
   @media (max-width: 640px) {
     .scroll-island {
-      width: 240px;
+      width: min(240px, 100%);
     }
 
     [data-scroll-island="open"] {
-      width: 290px;
+      width: min(290px, 100%);
       height: 280px;
     }
   }

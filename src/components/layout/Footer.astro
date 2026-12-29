@@ -6,21 +6,21 @@ const startYear = 2024;
 const yearsRunning = currentYear - startYear;
 ---
 
-<footer class="footer-container w-screen relative overflow-hidden">
+<footer class="footer-container w-full relative overflow-hidden">
   <!-- 深色区块。亮色模式下与纸面形成对比，是设计意图；暗色模式下页面本身已经
        是深底，再用 #2a2926 只有 1.28:1，footer 会整块糊进背景 —— 所以暗色改走
        surface-sunken（比页面更暗）并补一道上边线，靠层次而非明度差建立分界。 -->
   <div class="footer-bg absolute inset-0"></div>
   
   <!-- 主内容 -->
-  <div class="footer-content relative z-10 max-w-6xl mx-auto px-8 py-16">
+  <div class="footer-content relative z-10 py-16">
     <!-- 顶部分隔线 -->
-    <div class="footer-divider w-full h-px mb-12"></div>
+    <div class="footer-divider w-full h-px mb-10 md:mb-12"></div>
     
     <!-- 网格布局 -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10 mb-12 md:mb-16">
       <!-- 左侧：Logo 和简介 -->
-      <div class="footer-brand space-y-4">
+      <div class="footer-brand space-y-3">
         <h3 class="text-4xl font-bold">
           {SITE_TITLE}
         </h3>
@@ -30,11 +30,11 @@ const yearsRunning = currentYear - startYear;
       </div>
       
       <!-- 中间：运行状态 -->
-      <div class="footer-links space-y-4">
-        <h4 class="text-xl font-semibold mb-6">
+      <div class="footer-links">
+        <h4 class="text-xl font-semibold mb-3">
           Status
         </h4>
-        <div class="flex flex-col space-y-3">
+        <div class="flex flex-col space-y-2">
           <p class="text-lg font-mono">
             🟢 Stable for {yearsRunning > 0 ? `${yearsRunning} ${yearsRunning === 1 ? 'year' : 'years'}` : 'less than a year'}
           </p>
@@ -45,8 +45,8 @@ const yearsRunning = currentYear - startYear;
       </div>
       
       <!-- 右侧：GitHub 链接 -->
-      <div class="footer-social space-y-4">
-        <h4 class="text-xl font-semibold mb-6">
+      <div class="footer-social">
+        <h4 class="text-xl font-semibold mb-3">
           Source Code
         </h4>
         <a
@@ -137,11 +137,18 @@ const yearsRunning = currentYear - startYear;
     display: inline-block;
   }
   
+  .footer-content {
+    inline-size: 100%;
+    max-inline-size: var(--fc-layout-container-max);
+    margin-inline: auto;
+    padding-inline: var(--site-gutter);
+  }
+
   .footer-link::after {
     content: '';
     position: absolute;
     bottom: -2px;
-    left: 0;
+    inset-inline-start: 0;
     width: 0;
     height: 2px;
     background: currentColor;
@@ -155,7 +162,7 @@ const yearsRunning = currentYear - startYear;
   /* 响应式调整 */
   @media (max-width: 768px) {
     .footer-content {
-      padding: 3rem 1.5rem;
+      padding-block: 3rem;
     }
     
     .grid {

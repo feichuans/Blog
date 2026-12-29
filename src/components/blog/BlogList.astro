@@ -69,10 +69,10 @@ function formatDate(date: Date) {
   }
 
   .visitor-count {
-    margin: 0 0 1.25rem;
+    margin: 0 0 var(--fc-space-6);
     font-size: var(--fc-text-sm);
     line-height: var(--fc-leading-snug);
-    text-align: right;
+    text-align: end;
     color: var(--fc-ink-meta);
   }
 
@@ -95,7 +95,7 @@ function formatDate(date: Date) {
 
   .post-views::before {
     content: "·";
-    margin-right: 0.75rem;
+    margin-inline-end: var(--fc-space-3);
   }
 
   .post-title {
