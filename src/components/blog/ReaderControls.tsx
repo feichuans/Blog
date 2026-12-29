@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useUiSound } from "@/hooks/use-ui-sound";
 import {
   prefersDark,
@@ -100,18 +101,26 @@ function applyToDOM(s: Settings) {
   }
 }
 
-export default function ReaderControls() {
+export default function ReaderControls({
+  placement = "rail",
+}: {
+  placement?: "nav" | "rail";
+} = {}) {
   const { play: playSound } = useUiSound();
   const [settings, setSettings] = useState<Settings>(DEFAULTS);
   const [open, setOpen] = useState(false);
+  const [navHost, setNavHost] = useState<HTMLElement | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Init from localStorage
+  // Init from localStorage and resolve nav portal host when mounted in header
   useEffect(() => {
     const s = loadSettings();
     setSettings(s);
     applyToDOM(s);
-  }, []);
+    if (placement === "nav") {
+      setNavHost(document.querySelector<HTMLElement>("[data-theme-host]"));
+    }
+  }, [placement]);
 
   const update = useCallback((patch: Partial<Settings>) => {
     setSettings((prev) => {
@@ -141,11 +150,21 @@ export default function ReaderControls() {
     return () => document.removeEventListener("mousedown", handler);
   }, [open]);
 
+  // Close when opening site menu
+  useEffect(() => {
+    const closeForMenu = () => setOpen(false);
+    window.addEventListener("site-menu-open", closeForMenu);
+    return () => window.removeEventListener("site-menu-open", closeForMenu);
+  }, []);
+
   const font = FONT_OPTIONS[settings.fontIndex];
   const themeIcon = THEME_ICONS[settings.theme];
 
-  return (
-    <div ref={panelRef} className="reader-controls-wrapper">
+  const control = (
+    <div
+      ref={panelRef}
+      className={`reader-controls-wrapper g-not${placement === "nav" ? " reader-controls--nav" : ""}`}
+    >
       {/* Toggle button */}
       <button
         onClick={() => {
@@ -259,9 +278,14 @@ export default function ReaderControls() {
         .reader-controls-wrapper {
           position: relative;
         }
+        .reader-controls--nav {
+          display: flex;
+          align-items: center;
+        }
         .reader-ctrl-toggle {
           width: 40px;
           height: 40px;
+          flex-shrink: 0;
           border-radius: 12px;
           display: flex;
           align-items: center;
@@ -270,24 +294,46 @@ export default function ReaderControls() {
           border: 1px solid var(--reader-ctrl-border, #e8e2d4);
           color: var(--reader-ctrl-text, #555);
           cursor: pointer;
-          transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease;
+          transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, opacity 0.2s ease;
           backdrop-filter: blur(12px);
+        }
+        .reader-controls--nav .reader-ctrl-toggle {
+          width: 1.875rem;
+          height: 1.875rem;
+          border: 0;
+          border-radius: var(--fc-radius-sm, 4px);
+          background: transparent;
+          color: var(--fc-ink, #141413);
+          backdrop-filter: none;
+          opacity: 0.78;
+        }
+        .reader-controls--nav .reader-ctrl-toggle:hover {
+          background: transparent;
+          opacity: 1;
         }
         .reader-ctrl-toggle:hover {
           background: var(--reader-ctrl-hover, rgba(0,0,0,0.05));
         }
+        .reader-ctrl-toggle:focus-visible {
+          outline: 2px solid var(--fc-border-focus, currentColor);
+          outline-offset: 3px;
+        }
+        body:has(.staggered-menu-wrapper[data-open]) .reader-controls--nav {
+          opacity: 0;
+          pointer-events: none;
+        }
         .reader-ctrl-panel {
           position: absolute;
-          top: calc(100% + 8px);
-          right: 0;
-          width: 220px;
+          top: calc(100% + 12px);
+          inset-inline-end: 0;
+          width: min(220px, calc(100vw - 2 * var(--site-gutter, 16px)));
           padding: 12px;
           border-radius: 14px;
           background: var(--reader-ctrl-bg, rgba(255,249,240,0.95));
           border: 1px solid var(--reader-ctrl-border, #e8e2d4);
           backdrop-filter: blur(16px);
           box-shadow: 0 8px 32px rgba(0,0,0,0.12);
-          z-index: 100;
+          z-index: 10003;
           display: flex;
           flex-direction: column;
           gap: 8px;
@@ -356,6 +402,12 @@ export default function ReaderControls() {
           font-size: 12px;
         }
       `}</style>
+    </div>
+  );
+
+  return (
+    <div className="reader-controls-anchor" data-placement={placement}>
+      {placement === "nav" ? navHost && createPortal(control, navHost) : control}
     </div>
   );
 }

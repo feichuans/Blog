@@ -118,5 +118,5 @@ export const DEFAULT_DEBUG: DebugParams = {
   previewEnabled: false,
   previewProgress: 0.5,
 
-  panelOpen: true,
+  panelOpen: false,
 }

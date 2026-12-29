@@ -75,11 +75,9 @@ const offscreen = position === "left" ? "-100%" : "100%";
     <div class="sm-header-actions">
       <div class="sm-presence-host" data-presence-host></div>
       <div class="sm-chat-host" data-chat-host></div>
-      {showThemeToggle && (
-        <div class="sm-theme-host" data-theme-host>
-          <ThemeToggle inNav />
-        </div>
-      )}
+      <div class="sm-theme-host" data-theme-host>
+        {showThemeToggle && <ThemeToggle inNav />}
+      </div>
       <button
         class="sm-toggle"
         data-sm-toggle

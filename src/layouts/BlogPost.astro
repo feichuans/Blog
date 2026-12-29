@@ -139,13 +139,10 @@ const bannerURL = typeof banner === "string" ? banner : banner?.src;
         </div>
       </div>
 
-      {/* 右侧栏：设置 */}
-      <aside class="sticky top-[var(--site-page-top)] self-start w-16 flex flex-col gap-4 mt-[var(--site-page-top)] max-md:hidden">
-        <div class="flex justify-end pe-4">
-          <ReaderControls client:load />
-        </div>
-      </aside>
     </div>
+
+    {/* 阅读主题与排版设置 — 挂入顶栏主题槽位，所有视口宽度（含手机/半屏）均可访问 */}
+    <ReaderControls client:load placement="nav" />
 
     <ScrollIsland headings={headings} title={title} />
 

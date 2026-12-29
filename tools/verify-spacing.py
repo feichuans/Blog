@@ -58,7 +58,22 @@ async def inspect_page(page, base_url: str, route: str, vp_name: str, width: int
         else route_req.abort()
     ))
     await page.goto(url, wait_until="domcontentloaded", timeout=15000)
-    await page.wait_for_timeout(300)
+    # Wait for client-hydrated nav controls (presence, chat, and article reader controls).
+    await page.wait_for_selector(".sm-toggle", state="visible", timeout=5000)
+    try:
+        await page.wait_for_selector(".presence-toggle", state="visible", timeout=3500)
+    except Exception:
+        pass
+    try:
+        await page.wait_for_selector(".chat-trigger", state="visible", timeout=2000)
+    except Exception:
+        pass
+    if route == SAMPLE_POST:
+        try:
+            await page.wait_for_selector(".reader-ctrl-toggle", state="visible", timeout=3500)
+        except Exception:
+            pass
+    await page.wait_for_timeout(200)
 
     # Ensure intro overlay on homepage does not block measurement of header/layout.
     if route == "/":
@@ -104,13 +119,33 @@ async def inspect_page(page, base_url: str, route: str, vp_name: str, width: int
 
             const controlSelectors = [
                 ['theme-toggle', '#site-theme-toggle'],
+                ['reader-ctrl', '.reader-ctrl-toggle'],
                 ['chat-trigger', '.chat-trigger'],
                 ['presence-toggle', '.presence-toggle'],
                 ['menu-toggle', '.sm-toggle'],
             ];
-            const controls = controlSelectors
-                .map(([name, sel]) => ({ name, rect: rectOf(document.querySelector(sel)) }))
-                .filter((item) => item.rect !== null);
+            const controlChecks = controlSelectors.map(([name, sel]) => {
+                const el = document.querySelector(sel);
+                if (!el) return { name, exists: false, visible: false, rect: null, covered: false, hitDesc: null };
+                const r = el.getBoundingClientRect();
+                const cs = getComputedStyle(el);
+                const visible = cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0 && r.width > 0 && r.height > 0;
+                if (!visible) return { name, exists: true, visible: false, rect: null, covered: false, hitDesc: null };
+                const cx = r.left + r.width / 2;
+                const cy = r.top + r.height / 2;
+                const hit = document.elementFromPoint(cx, cy);
+                const covered = Boolean(hit && hit !== el && !el.contains(hit));
+                const hitDesc = hit ? `${hit.tagName.toLowerCase()}.${String(hit.className?.baseVal ?? hit.className ?? '').slice(0, 32)}` : null;
+                return {
+                    name,
+                    exists: true,
+                    visible: true,
+                    rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height },
+                    covered,
+                    hitDesc,
+                };
+            });
+            const controls = controlChecks.filter((item) => item.rect !== null);
 
             const header = document.querySelector('.staggered-menu-header');
             const headerRect = rectOf(header);
@@ -274,6 +309,7 @@ async def inspect_page(page, base_url: str, route: str, vp_name: str, width: int
                 siteGutterPx,
                 logoRect,
                 controls,
+                controlChecks,
                 headerRect,
                 headerPad,
                 h1Rect,
@@ -307,7 +343,17 @@ async def inspect_page(page, base_url: str, route: str, vp_name: str, width: int
     if data["scrollerOverflow"] > 1:
         failures.append(Failure(route, vp_tag, "scroller-overflow", f".smooth-wrapper horizontal overflow: {data['scrollerOverflow']:.1f}px"))
 
-    # 3. Header controls collision & viewport bounds
+    # 3. Header controls presence, visibility, hit-test (not covered), collision & viewport bounds
+    required_controls = ["presence-toggle", "chat-trigger", "menu-toggle"]
+    required_controls.append("reader-ctrl" if route == SAMPLE_POST else "theme-toggle")
+    checks_by_name = {c["name"]: c for c in data["controlChecks"]}
+    for req_name in required_controls:
+        chk = checks_by_name.get(req_name)
+        if not chk or not chk["exists"] or not chk["visible"]:
+            failures.append(Failure(route, vp_tag, "control-missing", f"required control {req_name} is missing or hidden"))
+        elif chk["covered"]:
+            failures.append(Failure(route, vp_tag, "control-covered", f"required control {req_name} is covered by {chk['hitDesc']}"))
+
     controls = data["controls"]
     for i, a in enumerate(controls):
         ar = a["rect"]
@@ -400,41 +446,31 @@ async def inspect_page(page, base_url: str, route: str, vp_name: str, width: int
             failures.append(
                 Failure(route, vp_tag, "flex-min-width", ".reader-article parent flex column lacks min-width: 0")
             )
-        # Check ReaderControls sticky offset when scrolled on desktop/tablet
-        if width >= 768 and data["readerCtrl"] and data["readerTitle"]:
-            delta = abs(data["readerCtrl"]["top"] - data["readerTitle"]["top"])
-            if delta > 8:
-                failures.append(
-                    Failure(
-                        route,
-                        vp_tag,
-                        "reader-ctrl-align",
-                        f"ReaderControls.top ({data['readerCtrl']['top']:.1f}) vs title.top ({data['readerTitle']['top']:.1f}), delta={delta:.1f}px",
-                    )
-                )
-            # Scroll down and check sticky top doesn't double-offset to 248px
-            await page.evaluate(
-                """() => {
-                    const w = document.querySelector('.smooth-wrapper');
-                    if (w) w.scrollTop = 600;
-                }"""
-            )
+        # Verify ReaderControls panel opens cleanly inside viewport on every width
+        if data["readerCtrl"]:
+            await page.click(".reader-ctrl-toggle")
             await page.wait_for_timeout(150)
-            sticky_top = await page.evaluate(
+            panel_rect = await page.evaluate(
                 """() => {
-                    const el = document.querySelector('.reader-ctrl-toggle');
-                    return el ? el.getBoundingClientRect().top : null;
+                    const p = document.querySelector('.reader-ctrl-panel');
+                    if (!p) return null;
+                    const r = p.getBoundingClientRect();
+                    return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width };
                 }"""
             )
-            if sticky_top is not None and sticky_top > 180:
+            if not panel_rect:
+                failures.append(Failure(route, vp_tag, "reader-panel-missing", "ReaderControls panel did not open on click"))
+            elif panel_rect["left"] < 7.5 or panel_rect["right"] > width - 7.5:
                 failures.append(
                     Failure(
                         route,
                         vp_tag,
-                        "reader-ctrl-sticky",
-                        f"ReaderControls sticks at y={sticky_top:.1f}px when scrolled (double offset; expected <= 180px)",
+                        "reader-panel-bounds",
+                        f"ReaderControls panel overflows viewport: left={panel_rect['left']:.1f}, right={panel_rect['right']:.1f} on {width}px",
                     )
                 )
+            await page.click(".reader-ctrl-toggle")
+            await page.wait_for_timeout(100)
         # Check scroll island open bounds
         if data["hasScrollIsland"]:
             open_rect = await page.evaluate(
