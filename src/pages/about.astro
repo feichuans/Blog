@@ -101,6 +101,62 @@ const projects = [
           <section class="paper-section agent-section" aria-labelledby="agent-title">
             <div class="section-heading"><h2 id="agent-title">Personal agent</h2><span>Preview</span></div>
             <div id="siri-stage" class="orb-stage">
+              <div class="orb-drag-hint" aria-hidden="true">
+                <svg viewBox="0 0 200 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <mask id="orb-trail-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="132">
+                      <path
+                        class="orb-drag-hint-trail-reveal"
+                        pathLength="1"
+                        d="M142 35C154 55 139 79 116 72C97 66 96 42 112 45C126 48 115 74 88 83C72 88 57 86 45 87"
+                        stroke="#fff"
+                        stroke-width="6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </mask>
+                  </defs>
+                  <!-- 手绘 "drag on me" 笔迹 -->
+                  <g class="orb-drag-hint-text" transform="translate(86 11) rotate(-6)">
+                    <!-- d -->
+                    <path pathLength="1" d="M7.6 7.8C5.4 5.4 1.2 6.8 1.2 10.4C1.2 13.4 4.8 14.3 7.6 11.4M8.1 0.9C7.8 4.6 7.5 9.8 7.8 13.6" />
+                    <!-- r -->
+                    <path pathLength="1" d="M12.2 6.6C12 9 11.9 11.5 12.1 13.6M12.1 9.2C12.9 7.1 14.6 5.9 16.4 6.5" />
+                    <!-- a -->
+                    <path pathLength="1" d="M25 8C23 5.7 18.8 6.8 18.6 10.2C18.5 13.2 22.4 14.2 25 11.2M25.2 6.6C25 9.1 24.9 11.6 25.4 13.6" />
+                    <!-- g -->
+                    <path pathLength="1" d="M35.5 7.9C33.4 5.6 29.2 6.8 29 10.1C28.9 13.1 32.8 14 35.4 11M35.8 6.5C35.8 10.4 36.2 15.8 33.8 18.2C32 20 28.8 19.2 28.2 17.5" />
+                    <!-- o -->
+                    <path pathLength="1" d="M49.2 6.3C45.8 6.1 44 8.5 44.2 10.9C44.4 13.2 47 14.2 49.6 13.3C52.3 12.3 53 9.3 51.6 7.5C50.8 6.6 49.8 6.3 48.8 6.5" />
+                    <!-- n -->
+                    <path pathLength="1" d="M56 6.5C55.9 9.1 55.8 11.6 56 13.6M56 9.1C57.3 6.6 60.4 5.9 61.8 7.7C62.5 8.8 62.5 11.4 62.6 13.5" />
+                    <!-- m -->
+                    <path pathLength="1" d="M71.2 6.6C71.1 9.1 71 11.5 71.2 13.5M71.2 9C72.4 6.5 75.1 5.9 76.4 7.8C76.9 8.7 77 11.2 77 13.3M76.9 8.9C78.2 6.4 81 5.9 82.2 7.8C82.8 8.9 82.8 11.4 83 13.6" />
+                    <!-- e -->
+                    <path pathLength="1" d="M86.8 10.1C89.3 10.2 92.3 9.7 93.2 8.4C94 7 92.4 5.7 90 6.1C87.2 6.6 85.8 9.2 86.6 11.7C87.4 13.9 90.8 14.4 93.6 12.5" />
+                  </g>
+                  <!-- 手绘虚线回环航迹 -->
+                  <path
+                    class="orb-drag-hint-trail"
+                    mask="url(#orb-trail-mask)"
+                    d="M142 35C154 55 139 79 116 72C97 66 96 42 112 45C126 48 115 74 88 83C72 88 57 86 45 87"
+                  />
+                  <!-- 手绘纸飞机（鼻尖沿航迹切线朝向左下方球体中心） -->
+                  <g class="orb-drag-hint-plane-wrap">
+                    <g class="orb-drag-hint-plane-hover">
+                      <g class="orb-drag-hint-plane" transform="translate(17 95) rotate(159)">
+                        <path
+                          class="orb-drag-hint-plane-fill"
+                          d="M0 0L-21.5 1.8L-19.2 -5.8L-12.5 -1.4Z"
+                        />
+                        <path d="M0 0Q-14 5.5 -28.5 10.2Q-24.2 5.4 -21.5 1.8Q-11 0.8 0 0Z" />
+                        <path d="M0 0Q-11.5 -5.8 -23.5 -11.4Q-18.8 -5.4 -12.5 -1.4Q-6.5 -0.6 0 0Z" />
+                        <path d="M-21.5 1.8L-19.2 -5.8L-12.5 -1.4" />
+                      </g>
+                    </g>
+                  </g>
+                </svg>
+              </div>
               <div id="siri-surface" class="orb-surface">
                 <div id="siri-backdrop" class="siri-backdrop" aria-hidden="true"></div>
                 <canvas id="siri-canvas" class="orb-canvas" aria-hidden="true"></canvas>
@@ -179,7 +235,7 @@ const projects = [
   html[data-fc-theme="dark"] { color-scheme: dark; }
   body { min-height:100%;margin:0;color:var(--paper-text);background:var(--paper-bg);font-family:"Maple Mono NF CN",system-ui,sans-serif;-webkit-font-smoothing:antialiased; }
   * { box-sizing:border-box; } a { color:inherit;text-decoration:underline;text-decoration-color:var(--paper-line);text-underline-offset:2px;transition:color .3s ease,text-decoration-color .3s ease; } a:hover { color:var(--paper-strong);text-decoration-color:currentColor; }
-  main { min-height:100vh;min-height:100dvh;padding:var(--site-page-top) 0 var(--site-section-gap); }.paper-container { position:relative;z-index:1;width:100%;max-width:calc(640px + 2 * var(--site-gutter));margin-inline:auto;padding-inline:var(--site-gutter); }.about-heading { --avatar-size:128px;display:flex;min-height:128px;align-items:center;justify-content:space-between;gap:var(--fc-space-6); }.about-heading>h1 { margin:0;color:var(--paper-strong);font-size:16px;font-weight:600;line-height:24px;letter-spacing:0; }.about-heading>h1 span { font-size:20px; }.paper-flow { display:flex;flex-direction:column;gap:clamp(var(--fc-space-12), 8vw, var(--fc-space-16));margin-top:clamp(var(--fc-space-8), 5vw, var(--fc-space-12)); }
+  main { min-height:100vh;min-height:100dvh;padding:var(--site-page-top) 0 var(--site-section-gap);overflow-x:clip; }.paper-container { position:relative;z-index:1;width:100%;max-width:calc(640px + 2 * var(--site-gutter));margin-inline:auto;padding-inline:var(--site-gutter); }.about-heading { --avatar-size:128px;display:flex;min-height:128px;align-items:center;justify-content:space-between;gap:var(--fc-space-6); }.about-heading>h1 { margin:0;color:var(--paper-strong);font-size:16px;font-weight:600;line-height:24px;letter-spacing:0; }.about-heading>h1 span { font-size:20px; }.paper-flow { display:flex;flex-direction:column;gap:clamp(var(--fc-space-12), 8vw, var(--fc-space-16));margin-top:clamp(var(--fc-space-8), 5vw, var(--fc-space-12)); }
   article { max-width:100%;font-size:16px;line-height:28px; } article p { margin:0; }
   /* orb 会飘到 intro 上来（resize 后 applyOffset 按 viewport 夹取，
    * 舞台滚出视口时会把它往上拽）。飘着挺好，但文字得能读：
@@ -191,6 +247,36 @@ const projects = [
   .paper-section { display:flex;flex-direction:column;gap:24px; }.section-heading { display:flex;min-height:24px;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px; }.section-heading h2,.connect-section h2 { margin:0;color:var(--paper-strong);font-size:16px;font-weight:600;line-height:24px; }.section-heading>a,.section-heading>span { font-size:16px;line-height:24px; }
   .sr-only { position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap; }
   .orb-stage { position:relative;width:100%;height:300px;overflow:visible;background:transparent; }
+  .orb-drag-hint { position:absolute;left:calc(50% + 48px);top:calc(50% - 122px);z-index:10;width:186px;color:var(--paper-text);opacity:.72;pointer-events:none;user-select:none;transition:opacity .35s ease,transform .35s ease; }
+  .orb-drag-hint svg { display:block;width:100%;height:auto;overflow:visible;animation:orb-hint-drift 4.2s ease-in-out infinite; }
+  .orb-drag-hint-text path { fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0; }
+  .orb-drag-hint-trail { fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:4.5 5;opacity:.85; }
+  .orb-drag-hint-trail-reveal { stroke-dasharray:1;stroke-dashoffset:0; }
+  .orb-drag-hint-plane-wrap { transform-origin:17px 95px; }
+  .orb-drag-hint-plane-hover { transform-origin:17px 95px;transition:transform .38s cubic-bezier(.22,1,.36,1); }
+  .orb-drag-hint-plane path { fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round; }
+  .orb-drag-hint-plane-fill { fill:currentColor !important;fill-opacity:.16;stroke:none !important; }
+  .orb-stage[data-hint-armed="true"]:not([data-hint-in="true"]) .orb-drag-hint-text path { opacity:0;stroke-dashoffset:1; }
+  .orb-stage[data-hint-armed="true"]:not([data-hint-in="true"]) .orb-drag-hint-trail-reveal { stroke-dashoffset:1; }
+  .orb-stage[data-hint-armed="true"]:not([data-hint-in="true"]) .orb-drag-hint-plane-wrap { opacity:0;transform:translate3d(20px,-7px,0) rotate(-14deg) scale(.92); }
+  .orb-stage[data-hint-in="true"] .orb-drag-hint-trail-reveal { animation:orb-trail-draw .78s cubic-bezier(.32,.08,.22,1) both; }
+  .orb-stage[data-hint-in="true"] .orb-drag-hint-plane-wrap { animation:orb-plane-glide .5s cubic-bezier(.22,1,.36,1) .5s both; }
+  .orb-stage[data-hint-in="true"] .orb-drag-hint-text path { animation:orb-stroke-draw .22s cubic-bezier(.32,.08,.22,1) both; }
+  .orb-stage[data-hint-in="true"] .orb-drag-hint-text path:nth-child(1) { animation-delay:.08s; }
+  .orb-stage[data-hint-in="true"] .orb-drag-hint-text path:nth-child(2) { animation-delay:.14s; }
+  .orb-stage[data-hint-in="true"] .orb-drag-hint-text path:nth-child(3) { animation-delay:.19s; }
+  .orb-stage[data-hint-in="true"] .orb-drag-hint-text path:nth-child(4) { animation-delay:.25s; }
+  .orb-stage[data-hint-in="true"] .orb-drag-hint-text path:nth-child(5) { animation-delay:.34s; }
+  .orb-stage[data-hint-in="true"] .orb-drag-hint-text path:nth-child(6) { animation-delay:.40s; }
+  .orb-stage[data-hint-in="true"] .orb-drag-hint-text path:nth-child(7) { animation-delay:.48s; }
+  .orb-stage[data-hint-in="true"] .orb-drag-hint-text path:nth-child(8) { animation-delay:.55s; }
+  .orb-stage:not([data-orb-moved="true"]):not([data-dialog-open="true"]):has(#siri-hit-target:hover) .orb-drag-hint { opacity:.92; }
+  .orb-stage:not([data-orb-moved="true"]):not([data-dialog-open="true"]):has(#siri-hit-target:hover) .orb-drag-hint-plane-hover { transform:translate3d(-3.5px,1.4px,0) rotate(-3deg); }
+  .orb-stage[data-orb-moved="true"] .orb-drag-hint,.orb-stage[data-dialog-open="true"] .orb-drag-hint { opacity:0;transform:translate3d(6px,-6px,0) scale(.96); }
+  @keyframes orb-trail-draw { from{stroke-dashoffset:1}to{stroke-dashoffset:0} }
+  @keyframes orb-stroke-draw { 0%{opacity:0;stroke-dashoffset:1}12%{opacity:1}100%{opacity:1;stroke-dashoffset:0} }
+  @keyframes orb-plane-glide { from{opacity:0;transform:translate3d(20px,-7px,0) rotate(-14deg) scale(.92)}to{opacity:1;transform:translate3d(0,0,0) rotate(0deg) scale(1)} }
+  @keyframes orb-hint-drift { 0%,100%{transform:translate3d(0,0,0) rotate(0deg)}50%{transform:translate3d(1px,-2.5px,0) rotate(-1deg)} }
   .orb-surface { --orb-x:0px;--orb-y:0px;--dialog-inline:320px;--dialog-edge-gap:28px;--dialog-control-gap:38px;--dialog-reply-pad:28px;--caret-glow-size:90px;--caret-glow-alpha:1;position:absolute;inset:0;z-index:20;transform:translate3d(var(--orb-x),var(--orb-y),0);pointer-events:none;will-change:transform; }
   .siri-backdrop { position:absolute;z-index:0;overflow:hidden;pointer-events:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.42);-webkit-backdrop-filter:blur(10px) saturate(1.25) brightness(1.04);backdrop-filter:blur(10px) saturate(1.25) brightness(1.04);box-shadow:inset 0 1px 1px rgba(255,255,255,.72),inset 0 -1px 1px rgba(0,0,0,.12),0 10px 32px rgba(0,0,0,.08);will-change:left,top,width,height,border-radius; }
   .siri-backdrop::before { content:"";position:absolute;inset:0;background:linear-gradient(145deg,rgba(255,255,255,.2),transparent 38%,rgba(255,255,255,.06) 68%,rgba(0,0,0,.08));pointer-events:none; }
@@ -222,6 +308,7 @@ const projects = [
   .stack-list { margin:0; }.stack-list>div { display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--paper-line); }.stack-list>div:first-child { padding-top:0; }.stack-list>div:last-child { padding-bottom:0;border-bottom:0; }.stack-list dt { color:var(--paper-strong);font-size:14px;font-weight:600;line-height:22px; }.stack-list dd { margin:0;font-size:14px;line-height:22px; }
   .connect-section { display:flex;flex-direction:column;gap:16px; }.connect-links { flex-wrap:wrap;gap:8px; }.connect-links li { display:flex;gap:8px;white-space:nowrap; }
   a:focus-visible { outline:2px solid var(--fc-border-focus);outline-offset:3px; }
-  @media(max-width:640px){.about-heading{--avatar-size:104px;min-height:104px}.stack-list>div{grid-template-columns:92px minmax(0,1fr)}.orb-stage{height:280px}.orb-surface{--dialog-edge-gap:24px;--dialog-control-gap:34px}}
-  @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
+  @media(max-width:640px){.about-heading{--avatar-size:104px;min-height:104px}.stack-list>div{grid-template-columns:92px minmax(0,1fr)}.orb-stage{height:280px}.orb-drag-hint{left:calc(50% + 44px);top:calc(50% - 114px);width:146px}.orb-surface{--dialog-edge-gap:24px;--dialog-control-gap:34px}}
+  @media(max-width:480px){.orb-drag-hint{left:calc(50% + 40px);top:calc(50% - 108px);width:124px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}.orb-drag-hint svg,.orb-drag-hint-text path,.orb-drag-hint-trail-reveal,.orb-drag-hint-plane-wrap{animation:none!important}.orb-stage[data-hint-armed="true"]:not([data-hint-in="true"]) .orb-drag-hint-text path,.orb-stage[data-hint-armed="true"]:not([data-hint-in="true"]) .orb-drag-hint-trail-reveal{opacity:1;stroke-dashoffset:0}.orb-stage[data-hint-armed="true"]:not([data-hint-in="true"]) .orb-drag-hint-plane-wrap{opacity:1;transform:none}}
 </style>

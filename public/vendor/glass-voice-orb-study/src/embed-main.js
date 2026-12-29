@@ -81,6 +81,7 @@
     }
     dialog.dataset.mode = mode;
     dialog.setAttribute("aria-hidden", String(mode === "idle"));
+    stage.dataset.dialogOpen = String(mode !== "idle");
     answer.textContent = text || "";
   }
 
@@ -180,6 +181,7 @@
       window.clearTimeout(pressTimer);
       cancelListeningForDrag();
       surface.dataset.dragging = "true";
+      stage.dataset.orbMoved = "true";
       status.textContent = "Dragging the complete canvas surface.";
     }
     if (dragging) applyOffset(originX + dx, originY + dy);
@@ -256,6 +258,21 @@
     syncDialogLayout();
   }, { passive: true });
   window.addEventListener("siri-params-change", syncDialogLayout);
+
+  function setupHintEntrance() {
+    if (!stage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!("IntersectionObserver" in window)) return;
+    stage.dataset.hintArmed = "true";
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        stage.dataset.hintIn = "true";
+        observer.disconnect();
+      }
+    }, { threshold: 0.45 });
+    observer.observe(stage);
+  }
+
+  setupHintEntrance();
 
   renderer.init().then(() => {
     syncDialogLayout();
